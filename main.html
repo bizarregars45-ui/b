@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Генератор кроссвордов - Курсовая работа</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div class="container-fluid mt-3">
+        <!-- Заголовок -->
+        <div class="row mb-3">
+            <div class="col-12 position-relative">
+                <h1 class="text-center mb-0">Генератор кроссвордов</h1>
+                <div class="position-absolute" style="right: 15px; top: 0; display: flex; gap: 8px; z-index: 100;">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="colorThemeDropdown" data-toggle="dropdown">
+                            Цветовая тема
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <a class="dropdown-item" href="#" data-theme="teal">Бирюзовая</a>
+                            <a class="dropdown-item" href="#" data-theme="blue">Синяя</a>
+                            <a class="dropdown-item" href="#" data-theme="purple">Фиолетовая</a>
+                            <a class="dropdown-item" href="#" data-theme="warm">Тёплая</a>
+                            <a class="dropdown-item" href="#" data-theme="green">Зелёная</a>
+                        </div>
+                    </div>
+                    <button id="themeToggleBtn" class="btn btn-outline-secondary">Тёмная тема</button>
+                </div>
+            </div>
+        </div>
+        <p class="text-center text-muted mb-3">Автоматическое создание кроссвордов с интеллектуальным подбором лексики</p>
+        
+        <!-- Панель статистики -->
+        <div class="stats mb-3" id="statsContainer">
+            <div class="row text-center">
+                <div class="col-6 col-md-3">
+                    <strong>Слов:</strong> <span id="wordCount">0</span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <strong>Заполнено:</strong> <span id="cellUsage">0%</span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <strong>Плотность:</strong> <span id="density">0%</span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <strong>Время:</strong> <span id="timeElapsed">0с</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Панель управления -->
+        <div class="row mb-3">
+            <div class="col-6 col-md-3 mb-2">
+                <label for="sizeSelect">Размер сетки:</label>
+                <select class="form-control" id="sizeSelect">
+                    <option value="small">Маленький (8x8)</option>
+                    <option value="medium" selected>Средний (12x12)</option>
+                    <option value="large">Большой (15x15)</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3 mb-2">
+                <label for="topicSelect">Тематика:</label>
+                <select class="form-control" id="topicSelect">
+                    <option value="all">Все темы</option>
+                    <option value="animals">Животные</option>
+                    <option value="professions">Профессии</option>
+                    <option value="geography">География</option>
+                    <option value="science">Наука</option>
+                    <option value="literature">Литература</option>
+                    <option value="history">История</option>
+                    <option value="mathematics">Математика</option>
+                    <option value="biology">Биология</option>
+                    <option value="physics">Физика</option>
+                    <option value="chemistry">Химия</option>
+                    <option value="informatics">Информатика</option>
+                    <option value="art">Искусство</option>
+                    <option value="sport">Физкультура</option>
+                    <option value="astronomy">Астрономия</option>
+                    <option value="russian">Русский язык</option>
+                    <option value="english">Английский язык</option>
+                    <option value="ecology">Экология</option>
+                    <option value="economics">Экономика</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3 mb-2">
+                <label for="difficultySelect">Сложность:</label>
+                <select class="form-control" id="difficultySelect">
+                    <option value="easy">Лёгкая (2-8 букв)</option>
+                    <option value="medium" selected>Средняя (4-10 букв)</option>
+                    <option value="hard">Сложная (6-15 букв)</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3 mb-2 d-flex align-items-end">
+                <button id="generateBtn" class="btn btn-primary btn-block">Сгенерировать</button>
+            </div>
+        </div>
+        
+        <div class="row mb-3">
+            <div class="col-6 col-md-3 mb-2">
+                <button id="downloadPuzzleBtn" class="btn btn-secondary btn-block">Сохранить как изображение</button>
+            </div>
+            <div class="col-6 col-md-3 mb-2">
+                <button id="downloadSolutionBtn" class="btn btn-success btn-block">Сохранить с ответами</button>
+            </div>
+        </div>
+
+        <div class="progress" id="progressBar" style="display: none;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%">Генерация...</div>
+        </div>
+
+        <!-- Кроссворд слева, подсказки справа - ВЫРОВНЕНО ПО ВЕРХНЕМУ КРАЮ -->
+        <div class="row align-items-start">
+            <div class="col-12 col-md-7 mb-4 mb-md-0">
+                <div class="border p-3 crossword-bg">
+                    <div id="crosswordContainer" style="overflow-x: auto;">
+                        <table id="crosswordTable" style="margin: 0; border-collapse: collapse;"></table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-5">
+                <div class="card mb-3">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Горизонтальные подсказки</h5>
+                    </div>
+                    <div class="card-body p-2 clues-list">
+                        <ul id="horizontalClues" class="list-unstyled"></ul>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Вертикальные подсказки</h5>
+                    </div>
+                    <div class="card-body p-2 clues-list">
+                        <ul id="verticalClues" class="list-unstyled"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="display: none;">
+        <canvas id="puzzleCanvas"></canvas>
+        <canvas id="solutionCanvas"></canvas>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.4.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
